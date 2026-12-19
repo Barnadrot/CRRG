@@ -1,0 +1,6 @@
+{
+  "origin": "close the inductive step by a proof; the frontier is now empty, below the record, so the move is credited",
+  "verdict": "accept",
+  "reasons": [],
+  "tag": "certifiedEasier"
+}

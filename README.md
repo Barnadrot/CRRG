@@ -14,7 +14,9 @@ CRRG is **not** a scalar reward function. A green integrity check is not mathema
 
 ## Status
 
-Current version: **v0.12.0**. It proves in Lean several results that v0.11 left as arguments on paper, and adds a designed model of the gate (see `CHANGELOG.md`, CHG-47); the new results are 1,454 lines of Lean, additions only. v0.11.1 corrected v0.11.0 after an independent audit (CHG-46). v0.11.0 added the closed core (`crrg-core/`) and the classical library (`crrg-classical/`): 4,684 lines of Lean and 1,072 of Python. The v0.10 specification and its persistence layer (`CRRG/`, `Spec.md`) are unchanged.
+Current version: **v0.12.0**. It proves in Lean several results that v0.11 left as arguments on paper, and adds a designed model of the gate (see `CHANGELOG.md`, CHG-47); the new results are 1,454 lines of Lean, additions only. v0.11.1 corrected v0.11.0 after an independent audit (CHG-46). v0.11.0 added the closed core (`crrg-core/`) and the classical library (`crrg-classical/`): 4,684 lines of Lean and 1,072 of Python. The persistence layer of v0.10 (`CRRG/`) is unchanged. `Spec.md` covers all three parts, the root library, `crrg-core` and `crrg-classical` (§37).
+
+Changes after v0.12.0 are not yet released (`CHANGELOG.md`, CHG-48). They fix the runner's lexer and guard-fields rule, separate cost labels from theorem-backed order (Spec §10.2), bring the docs up to date, and add a worked example on textbook mathematics. No existing declaration changed.
 
 The persistence layer is implemented and has been exercised in a live Reed–Solomon autoresearch deployment in `Barnadrot/proximity-research`. That deployment has produced certified refinements and closures, caught live semantic drift, deduplicated identical obligations, separated `NO_TRANSITION` from admitted graph movement, and exercised first- and second-order stall handling.
 
@@ -34,19 +36,20 @@ Two Lean packages that re-build CRRG's certified research state from the ground 
 | [`crrg-core/`](crrg-core/) | The certified core: state, typed transitions and their commit, frontier invariant, guarded composition, the "certified easier" ladder with record-low credit, sealing, and a runner that admits submissions. Since v0.12.0 also: learned conflicts persist along runs, uncredited self-moves can repeat forever, n-ary guarded chains, reflection for closed integer arithmetic, and a designed gate model (not the deployed gate) | Lean core only; no Mathlib; no declaration of the certified library depends on `Classical.choice` (all of them checked by `CRRGExamples/CoreAxiomAudit.lean`) |
 | [`crrg-classical/`](crrg-classical/) | The same machinery on Mathlib objects: the Dershowitz–Manna bridge, "no run earns infinitely many credits", the stall rule, the evidence ledger, crux families, and the list-bound/class-cap converse. Since v0.12.0 also: a computed Dershowitz–Manna checker with proof-producing record certificates, bounds on credited labels, the stall dichotomy for faithfully recorded lane logs, and a finite region model | Mathlib (pinned `c5ea00351c`) and Lean's standard axioms |
 
-**What was verified.** For v0.12.0, both packages were built from clean with `leanprover/lean4:v4.30.0`, with
-these results (logs in each package):
-- `crrg-core`: 59 headline declarations, none depending on `Classical.choice`: 43 use `[propext, Quot.sound]`, 7 use
-  `[propext]`, and 9 use no axioms. A whole-library audit checks all 984 constants of the certified library
+**What was verified.** On the current tree (v0.12.0 plus CHG-48), both packages were built from clean with
+`leanprover/lean4:v4.30.0`, with these results (logs in each package):
+- `crrg-core`: 64 headline declarations, none depending on `Classical.choice`: 44 use `[propext, Quot.sound]`, 7 use
+  `[propext]`, and 13 use no axioms. A whole-library audit checks all 1011 constants of the certified library
   (`CRRGCore`, 7 modules, private and generated ones included): each uses only `propext` and `Quot.sound`. There is
-  no `sorry`. The runner suite passes 47/47 (45 cases), and both seal probes produce different seals. The log is
-  `crrg-core/BUILD.log`.
+  no `sorry`. The runner suite passes all <!-- crrg:runs -->59<!-- /crrg --> runs (<!-- crrg:cases -->57<!-- /crrg --> cases), the runner unit tests pass, the worked example passes
+  (<!-- crrg:example-steps -->3<!-- /crrg --> steps), and both seal probes produce different seals. The log is `crrg-core/BUILD.log`.
 - `crrg-classical`: 1019 build jobs. All 64 printed declarations use only `propext`, `Classical.choice` and
   `Quot.sound` (53 use all three, 8 use `[propext, Quot.sound]`, 3 use `[propext]`), and there is no `sorry`. The log
   is `crrg-classical/BUILD.log`.
 
-**Examples are synthetic.** The crux-family, lane and guard examples are made-up instances that exercise the
-mechanism. They model no particular problem.
+**Examples.** The crux-family, lane and guard examples are synthetic. They exercise the mechanism and model no
+particular problem. One worked example uses textbook mathematics: Gauss's sum by induction, as a three-step
+reduction chain through the runner (`crrg-core/examples/gauss_induction/`). Start there if you are new.
 
 **Not included.** Applications of CRRG to specific research problems, such as adapters that re-express a result of
 a seat-written proof tree as a CRRG route. Such adapters sit at "gate-level trust until gate v2": their terms are
@@ -62,8 +65,9 @@ gate (`crrg-core/CRRGCore/Gate.lean`). That model is not the gate: it proves not
 integrity of its checkpoints, or the binding of seals to exact types. An LRAT route to certified negatives was
 attempted for v0.12.0 and not obtained; no LRAT code is included.
 
-One known runner issue: in `runner/guard_fields.py`, an `expr` check whose variable is missing raises
-`NameError` instead of failing the field.
+The runner's lint is a source filter, not a sandbox. `crrg-core/RUNNER.md` ("Scope of the lint") says what it
+covers and what it does not. The guard-fields issue reported for v0.12.0 (a `NameError` on an undefined name) is
+fixed after v0.12.0 (CHG-48).
 
 ## Why CRRG
 
@@ -190,6 +194,16 @@ lake build CRRG
 lake build CRRGTest Test
 scripts/crrg-check
 ```
+
+For the two packages:
+
+```bash
+crrg-core/build.sh        # Lean core only; writes crrg-core/BUILD.log
+crrg-classical/build.sh   # needs network access for the Mathlib cache; writes crrg-classical/BUILD.log
+```
+
+Both packages are pinned to v4.30.0. `crrg-classical/lake-manifest.json` is committed and pins Mathlib and its
+dependencies. The root package and `crrg-core` have no dependencies, so their manifests are not tracked.
 
 `scripts/crrg-check` is the full eight-step CRRG gate: script hygiene, core build, test build, cross-toolchain portability, declaration checks, transitive axiom audit, gate self-tests, and banned-construct scan.
 

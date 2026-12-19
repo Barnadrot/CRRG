@@ -1,0 +1,6 @@
+{
+  "origin": "lexer false-positive control: every lexical form above, used without meta, is accepted; the quoted import is the allowed module",
+  "verdict": "accept",
+  "reasons": [],
+  "tag": "certifiedEasier"
+}

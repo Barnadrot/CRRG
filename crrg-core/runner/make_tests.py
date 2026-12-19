@@ -114,6 +114,75 @@ case("private_ctor_syntax",
      "G1 without meta: the private constructor is refused by the elaborator", "reject",
      ["COMPILE_ERROR"])
 
+# ---------------------------------------------------------------- lexical classification (CHG-48)
+# The lint is a source filter: it must classify code exactly where Lean does. Each case below hides a
+# disallowed command behind one lexical form; the old filter read the form wrongly and let the command
+# through (or missed the import). See RUNNER.md, "Scope of the lint".
+EVAL = "#eval (2 + 2 : Nat)\n"
+
+case("lex_char_dquote",
+     sub("def quoteChar : Char := '\"'\n" + EVAL + LEGIT_MOVE),
+     "lexer: the char literal '\"' is not the start of a string, so the #eval after it is seen",
+     "reject", ["META_COMMAND"])
+
+case("lex_char_escaped_quote",
+     sub("def tick : Char := '\\''\ndef s : String := \"a\"\n" + EVAL + LEGIT_MOVE),
+     "lexer: the escaped char literal '\\'' ends at its own closing quote", "reject", ["META_COMMAND"])
+
+case("lex_char_escapes",
+     sub("def cs : List Char := ['\\\\', '\\x22', '\\u0022']\n" + EVAL + LEGIT_MOVE),
+     "lexer: char literal escapes \\\\, \\x22 and \\u0022 (the last two are a double quote)", "reject",
+     ["META_COMMAND"])
+
+case("lex_nested_comment",
+     sub("/- outer /- inner -/ a quote \" still in the outer comment -/\n" + EVAL + LEGIT_MOVE),
+     "lexer: a nested block comment ends at the matching -/, and a quote inside it opens no string",
+     "reject", ["META_COMMAND"])
+
+case("lex_raw_string",
+     sub("def r1 : String := r\"C:\\dir\\\"\n" + EVAL + "def r2 : String := r#\"a \"quoted\" b\"#\n"
+         + LEGIT_MOVE),
+     "lexer: raw strings have no escapes (r\"..\\\" ends at the quote) and r#\"..\"# ends at \"#",
+     "reject", ["META_COMMAND"])
+
+case("lex_interpolated_string",
+     sub("def a : String := s!\"{\"\\\"\"}\"\n" + EVAL + "def b : String := \"q\"\n" + LEGIT_MOVE),
+     "lexer: the code inside {..} of s!\"..\" is code, so a string inside it is a nested string",
+     "reject", ["META_COMMAND"])
+
+case("lex_error",
+     sub("def c : Char := 'ab'\n" + LEGIT_MOVE),
+     "lexer: a malformed char literal is a lexical error; the lint rejects instead of guessing",
+     "reject", ["LEX_ERROR"])
+
+case("import_guillemet",
+     "import \u00abLean\u00bb\n" + sub(LEGIT_MOVE),
+     "imports: a guillemet-quoted module name is the same module (import \u00abLean\u00bb)", "reject",
+     ["META_IMPORT"])
+
+case("import_guillemet_dotted",
+     "import \u00abLean\u00bb.Elab\n" + sub(LEGIT_MOVE),
+     "imports: a dotted name with a quoted component (import \u00abLean\u00bb.Elab)", "reject",
+     ["META_IMPORT"])
+
+case("import_module_system",
+     "module\npublic import Lean\n" + sub(LEGIT_MOVE),
+     "imports: the module-system forms (public / meta import, import all) are imports too", "reject",
+     ["META_IMPORT"])
+
+case("lex_forms_accept",
+     sub("""def quoteChar : Char := '"'
+def tick : Char := '\\''
+def escapes : List Char := ['\\\\', '\\x22', '\\u0022', '\\n']
+/- nested /- comment -/ with a quote " and the word #eval -/
+def raw1 : String := r"C:\\dir\\"
+def raw2 : String := r#"say "elab" here"#
+def interp : String := s!"{"#eval"} and {quoteChar}"
+def \u00abweird"name\u00bb : Nat := 1
+""" + LEGIT_MOVE).replace("import CRRGExamples.Negatives", "import \u00abCRRGExamples\u00bb.Negatives"),
+     "lexer false-positive control: every lexical form above, used without meta, is accepted; the "
+     "quoted import is the allowed module", "accept", [], tag="certifiedEasier")
+
 # ---------------------------------------------------------------- axioms
 case("sorry_cover",
      sub("""def move : Move (E1 3) :=
@@ -414,6 +483,11 @@ case("guard_joint_split", sub(LEGIT_MOVE),
      "synthetic family: the joint profile field typed as two separate existentials (one witness "
      "with the degree, another with the mass)", "reject", ["GUARD_JOINT_SPLIT"],
      guard_claim=demo(profile=[{"witness": "w-a", "minDeg": 2}, {"witness": "w-b", "mass": 36}]))
+
+case("guard_undefined_expr", sub(LEGIT_MOVE),
+     "synthetic family: k = 4.0 passes k < m, so m <= 4*k is evaluated with a non-integer k. This used to "
+     "stop the runner with an exception; it now fails the field with a diagnostic (CHG-48)", "reject",
+     ["GUARD_FIELD_FAILS"], guard_claim=demo(instance={"k": 4.0}))
 
 case("guard_unknown_edge", sub(LEGIT_MOVE),
      "synthetic family: the contract names an edge the family does not register", "reject",

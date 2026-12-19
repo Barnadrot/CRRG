@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: char literal escapes \\\\, \\x22 and \\u0022 (the last two are a double quote)",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}

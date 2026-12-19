@@ -1,0 +1,7 @@
+{
+  "origin": "imports: a guillemet-quoted module name is the same module (import «Lean»)",
+  "verdict": "reject",
+  "reasons": [
+    "META_IMPORT"
+  ]
+}

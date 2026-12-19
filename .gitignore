@@ -2,4 +2,6 @@
 lake-packages/
 .crrg_*_tmp_*.lean
 lake-manifest.json
+# crrg-classical pins Mathlib and its transitive dependencies; its manifest is tracked (CHG-48).
+!crrg-classical/lake-manifest.json
 probe*.lean

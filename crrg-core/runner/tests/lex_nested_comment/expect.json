@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: a nested block comment ends at the matching -/, and a quote inside it opens no string",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}

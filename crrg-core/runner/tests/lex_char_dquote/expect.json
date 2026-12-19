@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: the char literal '\"' is not the start of a string, so the #eval after it is seen",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}

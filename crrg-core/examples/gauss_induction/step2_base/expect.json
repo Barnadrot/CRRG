@@ -1,0 +1,6 @@
+{
+  "origin": "close the base case by computation (rung 2, settled by rfl); accepted without credit, since the frontier [top] is not below the record [top]",
+  "verdict": "accept",
+  "reasons": [],
+  "tag": "notCertifiedEasier"
+}

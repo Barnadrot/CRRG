@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: a malformed char literal is a lexical error; the lint rejects instead of guessing",
+  "verdict": "reject",
+  "reasons": [
+    "LEX_ERROR"
+  ]
+}

@@ -8,3 +8,4 @@ import CRRGExamples.Lineage
 import CRRGExamples.Lane
 import CRRGExamples.CruxFamily
 import CRRGExamples.FamilyAgreement
+import CRRGExamples.Textbook

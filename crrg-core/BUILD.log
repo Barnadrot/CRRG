@@ -1,25 +1,25 @@
 # crrg-core build log
-# lean --version: Lean (version 4.30.0, arm64-apple-darwin24.6.0, commit d024af099ca4bf2c86f649261ebf59565dc8c622, Release)
+# lean --version: Lean (version 4.30.0, x86_64-unknown-linux-gnu, commit d024af099ca4bf2c86f649261ebf59565dc8c622, Release)
 # lean-toolchain: leanprover/lean4:v4.30.0
 # dependencies: none (no 'require' in lakefile.lean; Lean core only, no Mathlib)
-# command: ./build.sh  (clean: .lake/build removed first; then lake build CRRGCore, CRRGTools, CRRGExamples; then the seal probes; then the runner suite)
+# command: ./build.sh  (clean: .lake/build removed first; then lake build CRRGCore, CRRGTools, CRRGExamples; then the seal probes; then the runner suite, its unit tests, the worked example and the inventory check)
 
 ## lake build CRRGCore
-✔ [2/10] Built CRRGCore.Basic (250ms)
-✔ [3/10] Built CRRGCore.Easier (265ms)
-✔ [4/10] Built CRRGCore.Guarded (365ms)
-✔ [5/10] Built CRRGCore.Arith (259ms)
-✔ [6/10] Built CRRGCore.State (614ms)
-✔ [7/10] Built CRRGCore.Route (159ms)
-✔ [8/10] Built CRRGCore.Gate (354ms)
-✔ [9/10] Built CRRGCore (146ms)
+✔ [2/10] Built CRRGCore.Basic (349ms)
+✔ [3/10] Built CRRGCore.Easier (513ms)
+✔ [4/10] Built CRRGCore.Guarded (563ms)
+✔ [5/10] Built CRRGCore.Arith (421ms)
+✔ [6/10] Built CRRGCore.State (1.4s)
+✔ [7/10] Built CRRGCore.Route (203ms)
+✔ [8/10] Built CRRGCore.Gate (574ms)
+✔ [9/10] Built CRRGCore (196ms)
 Build completed successfully (10 jobs).
 exit: 0
 
 ## lake build CRRGTools
-✔ [10/13] Built CRRGTools.Seal (3.8s)
-✔ [11/13] Built CRRGTools.Runner (833ms)
-✔ [12/13] Built CRRGTools (576ms)
+✔ [10/13] Built CRRGTools.Seal (1.5s)
+✔ [11/13] Built CRRGTools.Runner (1.2s)
+✔ [12/13] Built CRRGTools (649ms)
 Build completed successfully (13 jobs).
 exit: 0
 
@@ -28,8 +28,7 @@ FamilyDemoJson.lean is up to date with families/demo.json
 exit: 0
 
 ## lake build CRRGExamples
-✔ [13/25] Built CRRGExamples.Basic (324ms)
-ℹ [14/25] Built CRRGExamples.Axioms (267ms)
+ℹ [13/26] Built CRRGExamples.Axioms (185ms)
 info: CRRGExamples/Axioms.lean:8:0: 'CRRGCore.Frontier.replaceAt_transition' depends on axioms: [propext, Quot.sound]
 info: CRRGExamples/Axioms.lean:9:0: 'CRRGCore.Chain.closeRoot' does not depend on any axioms
 info: CRRGExamples/Axioms.lean:10:0: 'CRRGCore.Frontier.dead_of_refuted' does not depend on any axioms
@@ -44,61 +43,68 @@ info: CRRGExamples/Axioms.lean:19:0: 'CRRGCore.Label.not_lt_top_top' does not de
 info: CRRGExamples/Axioms.lean:20:0: 'CRRGCore.Label.not_lt_cross' does not depend on any axioms
 info: CRRGExamples/Axioms.lean:21:0: 'CRRGCore.residual_sufficient' does not depend on any axioms
 info: CRRGExamples/Axioms.lean:22:0: 'CRRGCore.Family.close_of_step' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:24:0: 'CRRGCore.GuardedMap.toSplit' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:25:0: 'CRRGCore.EscapeMap.toSplit' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:26:0: 'CRRGCore.GuardedEdge.toSplit' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:27:0: 'CRRGCore.guardedComp' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:28:0: 'CRRGCore.guardedComp_escapes' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:29:0: 'CRRGCore.hidden_debt_not_edge' does not depend on any axioms
-info: CRRGExamples/Axioms.lean:30:0: 'CRRGCore.withEdgeLeaf' does not depend on any axioms
-info: CRRGExamples/Axioms.lean:31:0: 'CRRGCore.rangeSplit' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:33:0: 'CRRGCore.State.commit' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:34:0: 'CRRGCore.State.commit_transition' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:35:0: 'CRRGCore.State.commit_no_conflict' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:36:0: 'CRRGCore.State.creditOf_sound' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:37:0: 'CRRGCore.State.commit_credit_record' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:38:0: 'CRRGCore.State.commit_rootRefuted' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:39:0: 'CRRGCore.State.no_infinite_credits' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:40:0: 'CRRGCore.Move.closeByComputation' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:41:0: 'CRRGCore.State.easierSucc_wf' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:42:0: 'CRRGCore.State.refute' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:43:0: 'CRRGCore.State.learn' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:44:0: 'CRRGCore.State.rootRefuted_sound' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:45:0: 'CRRGCore.resolve_claims' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:47:0: 'CRRGCore.CertRoute.closes' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:48:0: 'CRRGCore.CertRoute.refuted' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:50:0: 'CRRGCore.guardedChain' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:51:0: 'CRRGCore.guardedChain_two' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:52:0: 'CRRGCore.guardedComp_irredundant' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:53:0: 'CRRGCore.guardedChain_irredundant' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:55:0: 'CRRGCore.State.initial_clean' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:56:0: 'CRRGCore.State.advance_conflicts' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:57:0: 'CRRGCore.State.advance_clean' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:58:0: 'CRRGCore.State.run_conflicts_mono' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:59:0: 'CRRGCore.State.run_clean' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:60:0: 'CRRGCore.State.run_no_readmission' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:61:0: 'CRRGCore.State.run_conflict_refuted' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:63:0: 'CRRGCore.State.selfMove_commit' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:64:0: 'CRRGCore.State.infinite_uncredited' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:66:0: 'CRRGCore.Arith.Formula.check_iff' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:67:0: 'CRRGCore.Arith.Formula.mechCert' depends on axioms: [propext]
-info: CRRGExamples/Axioms.lean:69:0: 'CRRGCore.Gate.step_refines' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:70:0: 'CRRGCore.Gate.refines' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:71:0: 'CRRGCore.Gate.no_infinite_credits' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:72:0: 'CRRGCore.Gate.appended_event_sound' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:73:0: 'CRRGCore.Gate.run_journal_ok' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:74:0: 'CRRGCore.Gate.journal_ids_unique' depends on axioms: [propext, Quot.sound]
-info: CRRGExamples/Axioms.lean:75:0: 'CRRGCore.Gate.fair_extension' depends on axioms: [propext, Quot.sound]
-✔ [15/25] Built CRRGExamples.NoMeta (233ms)
-✔ [16/25] Built CRRGExamples.Lane (379ms)
-✔ [17/25] Built CRRGExamples.CruxFamily (855ms)
-✔ [18/25] Built CRRGExamples.Negatives (568ms)
-✔ [19/25] Built CRRGExamples.FamilyDemoJson (185ms)
-✔ [20/25] Built CRRGExamples.FamilyAgreement (225ms)
-ℹ [21/25] Built CRRGExamples.CoreAxiomAudit (3.4s)
-info: CRRGExamples/CoreAxiomAudit.lean:16:0: CORE AXIOM AUDIT: 984 constants in 7 modules with root CRRGCore; every one depends only on propext and Quot.sound (none on Classical.choice)
-✔ [22/25] Built CRRGExamples.Lineage (7.6s)
-ℹ [23/25] Built CRRGExamples.Audit (7.2s)
+info: CRRGExamples/Axioms.lean:23:0: 'CRRGCore.Family.Ordered.transfer' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:24:0: 'CRRGCore.Family.SizeMonotone.transfer' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:25:0: 'CRRGCore.Family.size_order_not_implication' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:26:0: 'CRRGCore.Family.not_all_sizeMonotone' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:28:0: 'CRRGCore.GuardedMap.toSplit' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:29:0: 'CRRGCore.EscapeMap.toSplit' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:30:0: 'CRRGCore.GuardedEdge.toSplit' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:31:0: 'CRRGCore.guardedComp' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:32:0: 'CRRGCore.guardedComp_escapes' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:33:0: 'CRRGCore.hidden_debt_not_edge' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:34:0: 'CRRGCore.withEdgeLeaf' does not depend on any axioms
+info: CRRGExamples/Axioms.lean:35:0: 'CRRGCore.rangeSplit' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:37:0: 'CRRGCore.State.commit' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:38:0: 'CRRGCore.State.commit_transition' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:39:0: 'CRRGCore.State.commit_no_conflict' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:40:0: 'CRRGCore.State.creditOf_sound' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:41:0: 'CRRGCore.State.commit_credit_record' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:42:0: 'CRRGCore.State.commit_rootRefuted' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:43:0: 'CRRGCore.State.no_infinite_credits' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:44:0: 'CRRGCore.Move.closeByComputation' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:45:0: 'CRRGCore.State.easierSucc_wf' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:46:0: 'CRRGCore.State.refute' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:47:0: 'CRRGCore.State.learn' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:48:0: 'CRRGCore.State.rootRefuted_sound' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:49:0: 'CRRGCore.resolve_claims' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:51:0: 'CRRGCore.CertRoute.closes' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:52:0: 'CRRGCore.CertRoute.refuted' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:54:0: 'CRRGCore.guardedChain' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:55:0: 'CRRGCore.guardedChain_two' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:56:0: 'CRRGCore.guardedComp_irredundant' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:57:0: 'CRRGCore.guardedChain_irredundant' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:59:0: 'CRRGCore.State.initial_clean' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:60:0: 'CRRGCore.State.advance_conflicts' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:61:0: 'CRRGCore.State.advance_clean' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:62:0: 'CRRGCore.State.run_conflicts_mono' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:63:0: 'CRRGCore.State.run_clean' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:64:0: 'CRRGCore.State.run_no_readmission' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:65:0: 'CRRGCore.State.run_conflict_refuted' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:67:0: 'CRRGCore.State.selfMove_commit' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:68:0: 'CRRGCore.State.infinite_uncredited' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:70:0: 'CRRGCore.Arith.Formula.check_iff' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:71:0: 'CRRGCore.Arith.Formula.mechCert' depends on axioms: [propext]
+info: CRRGExamples/Axioms.lean:73:0: 'CRRGCore.Gate.step_refines' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:74:0: 'CRRGCore.Gate.refines' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:75:0: 'CRRGCore.Gate.no_infinite_credits' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:76:0: 'CRRGCore.Gate.appended_event_sound' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:77:0: 'CRRGCore.Gate.run_journal_ok' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:78:0: 'CRRGCore.Gate.journal_ids_unique' depends on axioms: [propext, Quot.sound]
+info: CRRGExamples/Axioms.lean:79:0: 'CRRGCore.Gate.fair_extension' depends on axioms: [propext, Quot.sound]
+✔ [14/26] Built CRRGExamples.NoMeta (195ms)
+✔ [15/26] Built CRRGExamples.Basic (397ms)
+✔ [16/26] Built CRRGExamples.Lane (289ms)
+ℹ [17/26] Built CRRGExamples.Textbook (386ms)
+info: CRRGExamples/Textbook.lean:105:0: 'CRRGExamples.Textbook.gauss_from_state' depends on axioms: [propext, Quot.sound]
+✔ [18/26] Built CRRGExamples.CruxFamily (1.4s)
+✔ [19/26] Built CRRGExamples.FamilyDemoJson (285ms)
+✔ [20/26] Built CRRGExamples.Negatives (1.1s)
+✔ [21/26] Built CRRGExamples.FamilyAgreement (347ms)
+ℹ [22/26] Built CRRGExamples.CoreAxiomAudit (2.8s)
+info: CRRGExamples/CoreAxiomAudit.lean:16:0: CORE AXIOM AUDIT: 1011 constants in 7 modules with root CRRGCore; every one depends only on propext and Quot.sound (none on Classical.choice)
+✔ [23/26] Built CRRGExamples.Lineage (9.0s)
+ℹ [24/26] Built CRRGExamples.Audit (10s)
 info: CRRGExamples/Audit.lean:20:0: crrg mechanical certificate audited: CRRGExamples.evenCert, axioms []
 info: CRRGExamples/Audit.lean:44:0: crrg restatement detected (D1): CRRGExamples.ListBound ≡ CRRGExamples.ClassCap
 info: CRRGExamples/Audit.lean:52:0: crrg seal CRRGExamples.ListBound: 6040959509963729131 (closure of 1 declarations)
@@ -107,8 +113,8 @@ info: CRRGExamples/Audit.lean:92:0: crrg definitions agree (R1): CRRGExamples.Le
 info: CRRGExamples/Audit.lean:109:0: crrg lineage ok: no constant outside CRRGCore references a private core name
 info: CRRGExamples/Audit.lean:132:0: crrg admission: D1 clean (1 fresh claims)
 info: CRRGExamples/Audit.lean:140:0: crrg admission: D1 clean; reuse keys for definitionally equal fresh claims: [0, 2]
-✔ [24/25] Built CRRGExamples (579ms)
-Build completed successfully (25 jobs).
+✔ [25/26] Built CRRGExamples (659ms)
+Build completed successfully (26 jobs).
 exit: 0
 
 ## seal probes (probes/seal/run.sh): each before/after pair must differ
@@ -117,16 +123,30 @@ seal probe shape: before [crrg seal Probe.Shape.root: 14008864835774671097] afte
 exit: 0
 
 ## runner suite (runner/run_tests.py; details in runner/TESTS.log)
-47/47 runs as expected (45 cases; forgery cases also run with the lint bypassed)
+59/59 runs as expected (57 cases; forgery cases also run with the lint bypassed)
+exit: 0
+
+## runner unit tests: lexical classification and imports (runner/test_lexer.py), guard fields (runner/test_guard_fields.py)
+OK
+exit: 0
+OK
+exit: 0
+
+## worked example (examples/gauss_induction/check_examples.py): a textbook reduction chain through the runner
+3/3 example steps as expected
+exit: 0
+
+## inventory (runner/inventory.py --check): every suite count quoted in the docs matches the tree
+inventory: 57 cases, 59 runs, 3 example steps; docs in agreement
 exit: 0
 
 ## summary
-headline declarations with #print axioms: 59
+headline declarations with #print axioms: 64
 of which depend on Classical.choice: 0
-axiom sets in the report: [propext, Quot.sound] [propext] plus 9 declarations with no axioms
-whole-library axiom audit (CRRGExamples/CoreAxiomAudit.lean): CORE AXIOM AUDIT: 984 constants in 7 modules with root CRRGCore; every one depends only on propext and Quot.sound (none on Classical.choice)
+axiom sets in the report: [propext, Quot.sound] [propext] plus 13 declarations with no axioms
+whole-library axiom audit (CRRGExamples/CoreAxiomAudit.lean): CORE AXIOM AUDIT: 1011 constants in 7 modules with root CRRGCore; every one depends only on propext and Quot.sound (none on Classical.choice)
 'sorry' in CRRGCore sources: 0
-'import Lean' in the certified library (CRRGCore.lean, CRRGCore/*.lean):        0
+'import Lean' in the certified library (CRRGCore.lean, CRRGCore/*.lean): 0
 imports of CRRGCore modules: import CRRGCore.Arith import CRRGCore.Basic import CRRGCore.Easier import CRRGCore.Gate import CRRGCore.Guarded import CRRGCore.Route import CRRGCore.State 
-#guard_msgs negative controls in CRRGExamples: CRRGExamples/Audit.lean:9 CRRGExamples/Axioms.lean:0 CRRGExamples/Basic.lean:0 CRRGExamples/CoreAxiomAudit.lean:0 CRRGExamples/CruxFamily.lean:0 CRRGExamples/FamilyAgreement.lean:0 CRRGExamples/FamilyDemoJson.lean:0 CRRGExamples/Lane.lean:0 CRRGExamples/Lineage.lean:1 CRRGExamples/Negatives.lean:0 CRRGExamples/NoMeta.lean:1 
+#guard_msgs negative controls in CRRGExamples: CRRGExamples/Audit.lean:9 CRRGExamples/Axioms.lean:0 CRRGExamples/Basic.lean:0 CRRGExamples/CoreAxiomAudit.lean:0 CRRGExamples/CruxFamily.lean:0 CRRGExamples/FamilyAgreement.lean:0 CRRGExamples/FamilyDemoJson.lean:0 CRRGExamples/Lane.lean:0 CRRGExamples/Lineage.lean:1 CRRGExamples/Negatives.lean:0 CRRGExamples/NoMeta.lean:1 CRRGExamples/Textbook.lean:0 
 'sorry' in CRRGExamples sources: only inside the two #guard_msgs negative controls of Audit.lean (forged-state attempts that must FAIL to elaborate; nothing containing sorry enters the environment): CRRGExamples/Audit.lean:98 CRRGExamples/Audit.lean:104 CRRGExamples/Audit.lean:105 

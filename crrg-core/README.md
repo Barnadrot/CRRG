@@ -17,10 +17,10 @@ a Lean theorem, G2 and G12 are partly closed, G13 is outside the core, and G14 w
   `BUILD.log`. The runner calls `lean` from a temporary directory, so since v0.12.0 `build.sh` sets
   `ELAN_TOOLCHAIN` from `lean-toolchain` itself; with elan, a different default toolchain no longer matters.
 - **Verified in `BUILD.log`.**
-  - 59 headline declarations are printed with `#print axioms`, and **none depends on `Classical.choice`**.
+  - 64 headline declarations are printed with `#print axioms`, and **none depends on `Classical.choice`**.
     The axioms used are only `propext` and `Quot.sound`.
   - A whole-library audit (`CRRGExamples/CoreAxiomAudit.lean`, since v0.12.0) checks **every** constant of the
-    `CRRGCore` modules, 984 of them including private and generated ones: each uses only `propext` and
+    `CRRGCore` modules, 1011 of them including private and generated ones: each uses only `propext` and
     `Quot.sound`. The build fails if one does not.
   - There is **no `sorry`** in `CRRGCore`.
   - The certified library (`CRRGCore`) does not import `Lean` (the meta framework); its only imports are
@@ -35,7 +35,7 @@ The map from item to fix and probe is in `STATUS.md`.
 | Module | Role | Imports |
 |---|---|---|
 | `CRRGCore/Basic.lean` | goals, edges, finite splits, frontiers, the single replace operator, transitions, chains | none |
-| `CRRGCore/Easier.lean` | "certified easier" as types: labels, the well-founded label order, the positional Dershowitz–Manna step and its well-foundedness | Basic |
+| `CRRGCore/Easier.lean` | "certified easier" as types: labels, the well-founded label order, the positional Dershowitz–Manna step and its well-foundedness; owner-pinned families, whose `size` is a cost label, and the theorem-backed order `Family.Ordered` needed for inference across indices | Basic |
 | `CRRGCore/Guarded.lean` | guarded composition, escapes, no hidden composition debt, edge leaves, partition moves | Basic |
 | `CRRGCore/State.lean` | the committed research state: registry, commit, conflicts, refute, learn, backtrack, easier accounting | Basic, Easier, Guarded |
 | `CRRGCore/Route.lean` | the route's root is the capstone | State |
@@ -44,7 +44,8 @@ The map from item to fix and probe is in `STATUS.md`.
 | `CRRGTools/Seal.lean` | **runner tools** over kernel terms: declaration seals, D1 (`#crrg_same_meaning`, `#crrg_admit`), the lineage audit, R1 on definitions, the informational rung-2 audit | `Lean`, CRRGCore |
 | `CRRGExamples/*.lean` | the required examples and the negative controls (`#guard_msgs`), plus the axiom report and the whole-library axiom audit | CRRGCore (and CRRGTools for Audit and Lineage; `Lean` for the axiom audit) |
 | `CRRGTools/Runner.lean` | runner-side checks: axioms per module, R1 from a move's fresh claims or named lemmas, the commit summary | CRRGTools.Seal |
-| `runner/` | **the gate runner** (`crrg_runner.py`, one JSON verdict) and its negative-control suite (`tests/`, `run_tests.py`); see `RUNNER.md` | Python, Lean |
+| `runner/` | **the gate runner** (`crrg_runner.py`, one JSON verdict) and its negative-control suite (`tests/`, `run_tests.py`); unit tests for the lexer and the guard fields (`test_lexer.py`, `test_guard_fields.py`); the one inventory of suite counts (`inventory.py`); see `RUNNER.md` | Python, Lean |
+| `CRRGExamples/Textbook.lean`, `examples/gauss_induction/` | a worked example on textbook mathematics: Gauss's sum by induction as a three-step chain, with manifests and expected runner verdicts (CHG-48) | CRRGCore |
 | `probes/seal/` | before/after file pairs whose seals must differ, run by `build.sh` | CRRGTools |
 | `families/` | a **synthetic** crux family's guard in the runner's JSON form (`demo.json`), and `gen_lean.py`, which generates its Lean mirror `CRRGExamples/FamilyDemoJson.lean` (checked for staleness by `build.sh`) | Python |
 

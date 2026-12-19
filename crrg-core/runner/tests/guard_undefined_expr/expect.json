@@ -1,0 +1,7 @@
+{
+  "origin": "synthetic family: k = 4.0 passes k < m, so m <= 4*k is evaluated with a non-integer k. This used to stop the runner with an exception; it now fails the field with a diagnostic (CHG-48)",
+  "verdict": "reject",
+  "reasons": [
+    "GUARD_FIELD_FAILS"
+  ]
+}

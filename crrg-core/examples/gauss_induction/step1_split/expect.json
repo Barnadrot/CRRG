@@ -1,0 +1,6 @@
+{
+  "origin": "reduce the root by induction: Split into the base case and the inductive step",
+  "verdict": "accept",
+  "reasons": [],
+  "tag": "notCertifiedEasier"
+}
