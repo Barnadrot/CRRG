@@ -215,6 +215,62 @@ the staged implementation plan (§15). Do not reconcile the two.
 
 ## 2. Change log
 
+### Unreleased (after v0.12.0)
+
+#### `CHG-48` — fixes after an outside reader's review
+
+An outside reader rebuilt both packages and reported runner defects and documentation drift. This change fixes them.
+It changes no existing declaration. Everything new is additive.
+
+**1. Runner: lexical classification and scope** (`crrg-core/runner/crrg_runner.py`, `RUNNER.md`).
+- The old `strip_comments_and_strings` read the char literal `'"'` as the start of a string. A later `#eval` then
+  passed the lint and ran. Raw strings (`r"..\"`, `r#".."#`) and interpolated strings (`s!"{"\""}"`) hid commands
+  the same way.
+- The new lexer follows Lean's for comments, strings, raw strings, char literals, interpolated strings, identifiers
+  and `«quoted»` names. Where Lean would report a lexical error, the lint rejects with the new code `LEX_ERROR`.
+- `imports_of` now reads `import «Lean»`, `import «Lean».Elab`, `public import`, `meta import` and `import all`.
+- New runner cases: `lex_char_dquote`, `lex_char_escaped_quote`, `lex_char_escapes`, `lex_nested_comment`,
+  `lex_raw_string`, `lex_interpolated_string`, `lex_error`, `import_guillemet`, `import_guillemet_dotted`,
+  `import_module_system`, and the false-positive control `lex_forms_accept`. New unit tests: `runner/test_lexer.py`.
+- `RUNNER.md` states the lint's scope. It is a source filter, not a sandbox. Elaboration and kernel checking are
+  separate stages. It recommends Lean's own parser for future classification.
+
+**2. Guard fields** (`crrg-core/runner/guard_fields.py`). The comparison branch evaluated `expr` with `eval` and no
+error handling, so an undefined name raised `NameError` and stopped the runner. Every branch now uses one evaluator,
+without `eval`. A check that cannot be evaluated fails its field (`GUARD_FIELD_FAILS`). It adds a structured
+diagnostic to `checks.guards.diagnostics`. New case: `guard_undefined_expr`. New unit tests:
+`runner/test_guard_fields.py`.
+
+**3. Family monotonicity** (`crrg-core/CRRGCore/Easier.lean`, Spec §10.2). `Family.size` is documented as an
+owner-defined cost label. New, additive: `Family.Ordered` (a theorem-backed order with `monotone`),
+`Family.Ordered.transfer`, `Family.SizeMonotone` (an explicit hypothesis), `Family.Ordered.ofSizeMonotone`,
+`Family.SizeMonotone.transfer`, and `Family.size_order_not_implication` with `Family.not_all_sizeMonotone`. The last
+two prove that a size order alone gives no implication. Spec §10.2 existed only as a reference; it is now written.
+
+**4. Documentation.**
+- `Spec.md` names v0.12.0 and covers `crrg-core` and `crrg-classical` (§37).
+- Every suite count in the docs comes from `crrg-core/runner/inventory.py`. `build.sh` runs
+  `inventory.py --check`. `RUNNER.md` said 40 cases, and other files said 45; the tree now has
+  57 cases and 59 runs.
+- `crrg-classical/lake-manifest.json` is now tracked, as `crrg-classical/README.md` already said. It pins Mathlib's
+  transitive dependencies. The other two packages have no dependencies, so their manifests stay untracked.
+
+**5. Worked example.** `crrg-core/CRRGExamples/Textbook.lean` and `crrg-core/examples/gauss_induction/`: Gauss's sum
+by induction as a three-step chain through the runner. It is the first non-synthetic example. `build.sh` runs it.
+
+**6. Toolchain matrix** (this change's own run, clean builds):
+
+| Target | v4.30.0 | v4.35.0 | v4.36.0 |
+|---|---|---|---|
+| `crrg-core` (`build.sh`) | pass, no warnings | pass, 12 warnings (`defProp` linter, deprecations) | **fail**: the whole-library axiom audit finds 18 `CRRGCore` constants using `Classical.choice` (first: `Gate.run_journal_ok`). The libraries build, and the runner suite passes |
+| `crrg-classical` | pass (1019 jobs; axiom report unchanged) | **fail** in the pinned Mathlib: `Mathlib/Tactic/Linter/Header.lean:370:23` | **fail**, same first error |
+| root `CRRG` (`scripts/crrg-portability`) | pass, clean | builds; fails the gate on 2 deprecation warnings (`CRRG/Frontier.lean:112`) | same as v4.35.0 |
+
+`scripts/portability-toolchains.txt` is unchanged: no new toolchain passed the portability gate.
+
+Verification: `crrg-core/build.sh` on v4.30.0 (64 headline declarations, none on `Classical.choice`; 1011 constants
+in the core axiom audit; runner suite 59/59; unit tests pass; worked example 3/3; inventory in agreement).
+
 ### v0.12.0 (2026-09-30)
 
 #### `CHG-47` — v0.12.0: results left on paper in v0.11, now in Lean

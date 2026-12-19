@@ -12,7 +12,7 @@ tmp=$(mktemp)
   echo "# lean --version: $(lean --version)"
   echo "# lean-toolchain: $(cat lean-toolchain)"
   echo "# dependencies: none (no 'require' in lakefile.lean; Lean core only, no Mathlib)"
-  echo "# command: ./build.sh  (clean: .lake/build removed first; then lake build CRRGCore, CRRGTools, CRRGExamples; then the seal probes; then the runner suite)"
+  echo "# command: ./build.sh  (clean: .lake/build removed first; then lake build CRRGCore, CRRGTools, CRRGExamples; then the seal probes; then the runner suite, its unit tests, the worked example and the inventory check)"
   echo
   echo "## lake build CRRGCore"
   lake build CRRGCore 2>&1 | grep -v '^trace'; echo "exit: ${PIPESTATUS[0]}"
@@ -31,6 +31,16 @@ tmp=$(mktemp)
   echo
   echo "## runner suite (runner/run_tests.py; details in runner/TESTS.log)"
   python3 runner/run_tests.py | tail -1; echo "exit: ${PIPESTATUS[0]}"
+  echo
+  echo "## runner unit tests: lexical classification and imports (runner/test_lexer.py), guard fields (runner/test_guard_fields.py)"
+  python3 runner/test_lexer.py 2>&1 | tail -1; echo "exit: ${PIPESTATUS[0]}"
+  python3 runner/test_guard_fields.py 2>&1 | tail -1; echo "exit: ${PIPESTATUS[0]}"
+  echo
+  echo "## worked example (examples/gauss_induction/check_examples.py): a textbook reduction chain through the runner"
+  python3 examples/gauss_induction/check_examples.py | tail -1; echo "exit: ${PIPESTATUS[0]}"
+  echo
+  echo "## inventory (runner/inventory.py --check): every suite count quoted in the docs matches the tree"
+  python3 runner/inventory.py --check; echo "exit: $?"
   echo
   echo "## summary"
   echo "headline declarations with #print axioms: $(grep -c 'depends on axioms\|does not depend on any axioms' "$tmp")"

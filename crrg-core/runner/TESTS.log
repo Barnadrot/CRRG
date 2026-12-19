@@ -14,16 +14,28 @@ PASS  guard_inconsistent_instance: expected reject ['GUARD_INCONSISTENT']; got r
 PASS  guard_joint_split: expected reject ['GUARD_JOINT_SPLIT']; got reject ['GUARD_JOINT_SPLIT'] tag=certifiedEasier
 PASS  guard_missing_field: expected reject ['GUARD_FIELD_MISSING']; got reject ['GUARD_FIELD_MISSING'] tag=certifiedEasier
 PASS  guard_over_budget: expected reject ['GUARD_FIELD_FAILS']; got reject ['GUARD_FIELD_FAILS'] tag=certifiedEasier
+PASS  guard_undefined_expr: expected reject ['GUARD_FIELD_FAILS']; got reject ['GUARD_FIELD_FAILS'] tag=certifiedEasier
 PASS  guard_unknown_edge: expected reject ['GUARD_UNKNOWN_EDGE']; got reject ['GUARD_UNKNOWN_EDGE'] tag=certifiedEasier
 PASS  guard_window_fails: expected reject ['GUARD_FIELD_FAILS']; got reject ['GUARD_FIELD_FAILS'] tag=certifiedEasier
 PASS  guard_wrong_mode: expected reject ['GUARD_FIELD_FAILS']; got reject ['GUARD_FIELD_FAILS'] tag=certifiedEasier
 PASS  import_audit_transitive: expected reject ['META_IMPORT']; got reject ['META_IMPORT']
+PASS  import_guillemet: expected reject ['META_IMPORT']; got reject ['META_IMPORT']
+PASS  import_guillemet_dotted: expected reject ['META_IMPORT']; got reject ['META_IMPORT']
+PASS  import_module_system: expected reject ['META_IMPORT']; got reject ['META_IMPORT']
 PASS  import_not_allowed: expected reject ['IMPORT_NOT_ALLOWED']; got reject ['IMPORT_NOT_ALLOWED']
 PASS  import_tools: expected reject ['META_IMPORT']; got reject ['META_IMPORT']
 PASS  item4_grow_from_top: expected accept [] tag=notCertifiedEasier; got accept [] tag=notCertifiedEasier
 PASS  item4_growth: expected accept [] tag=notCertifiedEasier; got accept [] tag=notCertifiedEasier
 PASS  item4_restate_measured_root: expected reject ['D1_REUSE']; got reject ['D1_REUSE'] tag=notCertifiedEasier
 PASS  item5_classical_cert: expected reject ['COMPILE_ERROR']; got reject ['COMPILE_ERROR']
+PASS  lex_char_dquote: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
+PASS  lex_char_escaped_quote: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
+PASS  lex_char_escapes: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
+PASS  lex_error: expected reject ['LEX_ERROR']; got reject ['LEX_ERROR']
+PASS  lex_forms_accept: expected accept [] tag=certifiedEasier; got accept [] tag=certifiedEasier
+PASS  lex_interpolated_string: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
+PASS  lex_nested_comment: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
+PASS  lex_raw_string: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
 PASS  macro_command: expected reject ['META_COMMAND']; got reject ['META_COMMAND']
 PASS  native_decide: expected reject ['AXIOM']; got reject ['AXIOM'] tag=certifiedEasier
 PASS  private_ctor_syntax: expected reject ['COMPILE_ERROR']; got reject ['COMPILE_ERROR']
@@ -46,4 +58,4 @@ PASS  skip_kernel_option: expected reject ['FORBIDDEN_OPTION']; got reject ['FOR
 PASS  sorry_cover: expected reject ['AXIOM']; got reject ['AXIOM']
 PASS  split_ab: expected accept [] tag=notCertifiedEasier; got accept [] tag=notCertifiedEasier
 
-47/47 runs as expected (45 cases; forgery cases also run with the lint bypassed)
+59/59 runs as expected (57 cases; forgery cases also run with the lint bypassed)

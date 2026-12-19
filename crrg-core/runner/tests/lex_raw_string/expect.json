@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: raw strings have no escapes (r\"..\\\" ends at the quote) and r#\"..\"# ends at \"#",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}

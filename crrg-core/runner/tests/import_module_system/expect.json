@@ -1,0 +1,7 @@
+{
+  "origin": "imports: the module-system forms (public / meta import, import all) are imports too",
+  "verdict": "reject",
+  "reasons": [
+    "META_IMPORT"
+  ]
+}

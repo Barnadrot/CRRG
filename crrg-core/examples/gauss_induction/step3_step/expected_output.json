@@ -1,0 +1,43 @@
+{
+  "verdict": "accept",
+  "reasons": [],
+  "tag": "certifiedEasier",
+  "checks": {
+    "lint": {
+      "ok": true,
+      "reasons": [],
+      "details": []
+    },
+    "compile": {
+      "ok": true
+    },
+    "axioms": {
+      "ok": true,
+      "details": [
+        "crrg axioms ok: 4 declarations of CRRGSubmission"
+      ]
+    },
+    "lineage": {
+      "ok": true,
+      "details": [
+        "crrg lineage ok: no constant outside CRRGCore references a private core name"
+      ]
+    },
+    "d1": {
+      "ok": true,
+      "details": [
+        "crrg admission: D1 clean (0 fresh claims)"
+      ]
+    },
+    "commit": {
+      "ok": true,
+      "tag": "certifiedEasier"
+    },
+    "r1": {
+      "ok": true,
+      "details": [
+        "crrg definitions agree (R1) for the move's fresh claims"
+      ]
+    }
+  }
+}

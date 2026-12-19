@@ -1,0 +1,8 @@
+{
+  "submission": "Submission.lean",
+  "imports": [
+    "CRRGExamples.Textbook"
+  ],
+  "state": "CRRGExamples.Textbook.T0",
+  "move": "Sub.move"
+}

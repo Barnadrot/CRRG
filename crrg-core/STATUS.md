@@ -3,6 +3,16 @@
 What the package proves, what the runner tests, and what stays open. The review items (1–7) are those of
 the design review of the first build; the gaps (G1–G14) are those of CRRG v0.10.
 
+**After v0.12.0 (unreleased, CHG-48).** Fixes after an outside reader's review. No existing declaration changed.
+- The runner's lexer follows Lean's for char literals (`'"'`), nested comments, raw strings, interpolated strings and
+  `«quoted»` names. A lexical error rejects (`LEX_ERROR`). Every import form is read. `RUNNER.md` states the lint's
+  scope: it is a source filter, not a sandbox.
+- The guard-fields rule never raises. A check that cannot be evaluated fails its field with a structured diagnostic.
+- `Family.size` is documented as an owner-defined cost label. `Family.Ordered`, `Family.SizeMonotone` and
+  `Family.size_order_not_implication` are new (Spec §10.2).
+- A worked example on textbook mathematics: Gauss's sum by induction (`examples/gauss_induction/`).
+- Every suite count in the docs comes from one inventory (`runner/inventory.py`), and `build.sh` checks it.
+
 **v0.12.0 (2026-09-30).** Proofs in Lean of results that v0.11 left as arguments on paper, and a designed model of
 the gate. Every change is an addition: no existing definition or theorem statement changed, and the v0.11.1 headline
 axiom report prints as before. The work was specified by a GPT-6.1 Sol research seat and proved by a GPT-6 Astra seat;
@@ -35,17 +45,21 @@ mathematics sound: no false derivation, no hidden axiom, no `sorry`. It found ov
 
 `./build.sh`, with Lean v4.30.0, from clean:
 - `CRRGCore`, `CRRGTools` and `CRRGExamples` all build (exit 0);
-- 59 headline declarations have no `Classical.choice`: 43 use `propext` and `Quot.sound`, 7 use `propext` only,
-  and 9 use no axioms at all;
-- the whole-library axiom audit passes: all 984 constants of the `CRRGCore` modules (7 modules, private and generated
+- 64 headline declarations have no `Classical.choice`: 44 use `propext` and `Quot.sound`, 7 use `propext` only,
+  and 13 use no axioms at all;
+- the whole-library axiom audit passes: all 1011 constants of the `CRRGCore` modules (7 modules, private and generated
   constants included) use only `propext` and `Quot.sound`;
 - there is no `sorry` in the core;
 - the core does not import `Lean`;
 - both seal probe pairs differ;
-- the runner suite gives 47/47 runs as expected (45 cases, including 10 guard-fields cases on a synthetic
-  family and 7 R1 cases, plus the two forgeries rerun with the lint bypassed). The runner calls `lean` from a
-  temporary directory, so `build.sh` sets `ELAN_TOOLCHAIN` from `lean-toolchain` (since v0.12.0).
-  (v0.12.0, rebuilt from clean on the Lean machine, 2026-09-30.)
+- the runner suite gives <!-- crrg:runs -->59<!-- /crrg --> of <!-- crrg:runs -->59<!-- /crrg --> runs as expected. It has <!-- crrg:cases -->57<!-- /crrg --> cases, including
+  <!-- crrg:guard-cases -->11<!-- /crrg --> guard-fields cases on a synthetic family, <!-- crrg:r1-cases -->8<!-- /crrg --> R1 cases and <!-- crrg:lex-cases -->11<!-- /crrg --> lexer and import cases.
+  The <!-- crrg:bypass-runs -->2<!-- /crrg --> forgeries are rerun with the lint bypassed. The runner calls `lean` from a temporary directory, so
+  `build.sh` sets `ELAN_TOOLCHAIN` from `lean-toolchain` (since v0.12.0);
+- the runner unit tests pass (`runner/test_lexer.py`, `runner/test_guard_fields.py`);
+- the worked example passes (<!-- crrg:example-steps -->3<!-- /crrg --> steps, `examples/gauss_induction/`);
+- the inventory check passes: every suite count in the docs matches the tree.
+  (Current tree, v0.12.0 plus CHG-48, rebuilt from clean, 2026-12-19.)
 
 See `BUILD.log` and `runner/TESTS.log`.
 

@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: the code inside {..} of s!\"..\" is code, so a string inside it is a nested string",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}

@@ -1,7 +1,12 @@
 # Certified Research Reduction Graph (CRRG)
 ## Kernel-checked research reduction and agent credit assignment
 
-**Status:** v0.10.0 — the persistence layer (§28–§36) is implemented, audited, and **live on the Yukon lane** (`proximity-research` `crrg-yukon` @ `a09874929`); External Review 2 complete.  
+**Status:** v0.12.0. This file covers three parts:
+- the root library `CRRG/` and its persistence layer (§1–§36), unchanged since v0.10.0. v0.10.0 was implemented, audited and deployed on a downstream lane (`CHANGELOG.md`, CHG-44); External Review 2 is complete;
+- the closed core `crrg-core/` and the classical library `crrg-classical/` (§37), added in v0.11 and extended in v0.12.0;
+- changes made after v0.12.0 and not yet released (§37.6, CHG-48).
+
+
 **Authority:** this file is the sole normative CRRG design / execution document. `CHANGELOG.md` records history and implementation findings; it does not choose targets or override this spec. Downstream notes are evidence only.  
 **Repository architecture:** CRRG is a standalone general-purpose Lean repository consumed as a pinned dependency by research projects.  
 **First integration / research test:** `Barnadrot/proximity-research`, using controlled Yukon lower-bound history before any CRRG-directed live Soundness work.  
@@ -570,6 +575,8 @@ The central Stage D question is:
 
 ## 10. Reduction depth and backtracking
 
+### 10.1 Depth audit
+
 A certified reduction can be logically correct and strategically bad. CRRG guarantees sufficiency; it does not prove that a child theorem is easier than its parent.
 
 Therefore certified ancestors remain historical graph nodes, a stalled child may be removed from the active research frontier without deleting its valid edge, the scheduler may return to an ancestor, and a current hard target may be refined further only by supplying a certified edge/split back into that unchanged target.
@@ -583,6 +590,27 @@ UNDERREDUCED  — give an explicit certified candidate refinement below it
 ```
 
 An operation wish-list is not a reduction until an exact candidate proposition and a real first arrow exist.
+
+### 10.2 Quantitative progress: cost labels versus theorem-backed order
+
+Some node families have a parameter. Two different things can order the parameter. Keep them apart.
+
+1. **A cost label.** The owner picks a number for each instance, such as a size. It is a label. It states nothing about how the claims at two parameters relate.
+2. **A theorem-backed order.** A proof says that the claim at one parameter implies the claim at another. Only this order supports inference across parameters.
+
+The rules:
+1. Each family with numerical reward has an explicit monotonicity theorem. It states which parameter direction is stronger.
+2. An agent may receive local numerical reward only for proving a strictly stronger parameter under the same node semantics.
+3. Never compare unrelated local currencies (for example "3 bits of slack" against "one case eliminated") by a hand-chosen exchange rate.
+4. Any inference from one index to another needs a monotonicity proof. A cost label alone never licenses it.
+
+How the libraries implement this:
+- Root library: `CRRG.MonotoneFamily` has the monotonicity theorem as a field (`monotone`). A family cannot exist without it. `CRRG.Progress` is indexed by the family, so progress in two families cannot be combined.
+- `crrg-core`: `CRRGCore.Family` has an owner-pinned `size`. It is a **cost label**. Rung-3 credit (`Label.sized`, `Label.lt`) certifies that this label decreased, and nothing more.
+- `crrg-core`, for inference across indices: use `CRRGCore.Family.Ordered`, a theorem-backed order with a `monotone` field and `Family.Ordered.transfer`. Or state the explicit hypothesis `Family.SizeMonotone` and use `Family.SizeMonotone.transfer`.
+- `Family.size_order_not_implication` proves the gap: some family has a true instance and a false instance of smaller size. `Family.not_all_sizeMonotone` follows.
+
+These declarations are additive. `Family` itself is unchanged, so no existing declaration breaks. Making the order a field of `Family` would be a breaking change. It is not made.
 
 ---
 
@@ -1509,3 +1537,63 @@ Stop for owner review before live relaunch under v0.10 semantics.
 The key sentence this revision exists to enforce:
 
 > **CRRG must never allow "this requires new mathematics" to become a stopping condition while an exact admissible obligation remains OPEN.**
+
+---
+
+## 37. v0.11–v0.12: the closed core and the classical library
+
+### 37.1 Packages
+
+v0.11 added two Lean packages next to the root library. They rebuild CRRG's certified research state from the ground up. The rule stays the same: an agent proposes a typed transition, a verifier checks its witness, and the certified state commits it or stays unchanged.
+
+| Package | Content | Trust base | Toolchain |
+|---|---|---|---|
+| `crrg-core/` | the certified core (`CRRGCore`), meta tools (`CRRGTools`), examples and negative controls (`CRRGExamples`), and the gate runner (`runner/`) | Lean core only; no Mathlib; no declaration of `CRRGCore` uses `Classical.choice` | `leanprover/lean4:v4.30.0` |
+| `crrg-classical/` | the same machinery on Mathlib objects | Mathlib pinned to `c5ea00351c` (`lakefile.lean`, `lake-manifest.json`) and Lean's standard axioms | `leanprover/lean4:v4.30.0` |
+
+Nothing in `crrg-core` depends on `crrg-classical`. Nothing in either package depends on the root library `CRRG/`. There is no bridge between the root types (`CRRG.Goal`, `CRRG.Frontier`) and the core types (`CRRGCore.Goal`, `CRRGCore.State`); that bridge is open work.
+
+### 37.2 The certified state (`crrg-core`)
+
+- `CRRGCore.State root` is the committed research state. Its constructor is private. A state arises only through `State.initial`, `State.commit`, `State.refute` and `State.learn`.
+- A `Move S` replaces one leaf by children, with a kernel proof (`cover`) that the children imply the leaf. `State.commit` returns the new state and a tag, or a `Reject`.
+- Every state keeps `closeRoot`: if every live leaf holds, the root holds.
+- Learned conflicts persist along runs. A refuted claim is never re-admitted, by key or by definitional restatement.
+- "Certified easier" has three rungs: closed; decided by computation (`MechCert`, settled in the kernel); a strict decrease of an owner-pinned label (§10.2). Credit follows the record-low rule: the new frontier's labels must be Dershowitz–Manna below the record. No run earns infinitely many credits.
+- `CRRGCore/Gate.lean` is a designed model of the gate. It is not the deployed gate.
+
+### 37.3 The runner
+
+`crrg-core/runner/crrg_runner.py` admits one submitted Lean file against one committed state. It returns one JSON verdict with reason codes. `crrg-core/RUNNER.md` is normative for the runner. In short:
+1. The guard-fields rule checks a crux-family claim, when the manifest has one.
+2. The lint is a source filter. It is not a sandbox. Elaboration and kernel checking are separate stages (RUNNER.md, "Scope of the lint").
+3. Lean compiles the submission alone. Then the runner checks axioms, lineage, D1 admission, the kernel commit and R1.
+
+The suite has <!-- crrg:cases -->57<!-- /crrg --> cases (<!-- crrg:runs -->59<!-- /crrg --> runs with the lint-bypass reruns). `crrg-core/runner/inventory.py` is the one inventory of these counts.
+
+### 37.4 The classical library (`crrg-classical`)
+
+It restates the core's machinery on Mathlib objects:
+- the Dershowitz–Manna bridge from the list-based `DMLt` to Mathlib's multiset order, and a computed checker;
+- "no run earns infinitely many credits", also with pauses;
+- the stall rule and the stall dichotomy for faithfully recorded lane logs;
+- the evidence ledger, crux families, and the list-bound/class-cap converse;
+- a finite region model.
+
+### 37.5 Examples
+
+The crux-family, lane and guard examples are synthetic. One worked example uses textbook mathematics: Gauss's sum by induction (`crrg-core/CRRGExamples/Textbook.lean`, `crrg-core/examples/gauss_induction/`). It runs through the runner in <!-- crrg:example-steps -->3<!-- /crrg --> steps.
+
+### 37.6 Changes after v0.12.0 (unreleased, CHG-48)
+
+1. The runner's lexer follows Lean's for char literals, nested comments, raw strings, interpolated strings and quoted names. A lexical error rejects (`LEX_ERROR`). All import forms are read.
+2. The guard-fields rule never raises. An unevaluable check fails its field with a structured diagnostic.
+3. §10.2 separates cost labels from theorem-backed order. `Family.Ordered` and `Family.SizeMonotone` are new and additive.
+4. Documentation counts come from one inventory. `crrg-classical/lake-manifest.json` is committed.
+5. The textbook worked example (§37.5).
+
+### 37.7 Verification
+
+1. `crrg-core/build.sh` builds `CRRGCore`, `CRRGTools` and `CRRGExamples` from clean. It runs the seal probes, the runner suite, the runner unit tests, the worked example and the inventory check. It writes `crrg-core/BUILD.log`.
+2. `crrg-classical/build.sh` builds the classical library and prints its axiom report to `crrg-classical/BUILD.log`.
+3. Toolchains: both packages are pinned to v4.30.0. On v4.35.0, `crrg-core` passes with warnings. On v4.36.0, its axiom audit fails: some core proofs then use `Classical.choice`. `crrg-classical` does not build on v4.35.0 or v4.36.0, because its pinned Mathlib does not. `CHANGELOG.md`, CHG-48, has the full matrix.

@@ -1,0 +1,7 @@
+{
+  "origin": "imports: a dotted name with a quoted component (import «Lean».Elab)",
+  "verdict": "reject",
+  "reasons": [
+    "META_IMPORT"
+  ]
+}

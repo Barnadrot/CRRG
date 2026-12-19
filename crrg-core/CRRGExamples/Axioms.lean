@@ -20,6 +20,10 @@ open CRRGCore
 #print axioms Label.not_lt_cross
 #print axioms residual_sufficient
 #print axioms Family.close_of_step
+#print axioms Family.Ordered.transfer
+#print axioms Family.SizeMonotone.transfer
+#print axioms Family.size_order_not_implication
+#print axioms Family.not_all_sizeMonotone
 -- Guarded: composition, escapes, hidden debt, partitions
 #print axioms GuardedMap.toSplit
 #print axioms EscapeMap.toSplit

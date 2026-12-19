@@ -298,7 +298,13 @@ theorem MechCert.settle {g : Goal} (c : MechCert g) (h : c.decide () = true) : g
 theorem MechCert.refute {g : Goal} (c : MechCert g) (h : c.decide () = false) : ¬ g.claim :=
   c.sound_false h
 
-/-- An owner-pinned family: an index type, the claim at each index, and a size. -/
+/-- An owner-pinned family: an index type, the claim at each index, and a size.
+
+**`size` is an owner-defined cost, not a theorem.** It labels instances (`Label.sized`) and drives
+rung-3 credit, but nothing here relates the claims at two indices. A smaller size does not mean
+that one claim implies another (`Family.size_order_not_implication`). Any inference across indices
+needs a monotonicity proof: a `Family.Ordered` (below), a `CRRG.MonotoneFamily` in the root
+library, or an explicit hypothesis such as `Family.SizeMonotone`. -/
 structure Family where
   Idx : Type
   claim : Idx → Prop
@@ -315,5 +321,61 @@ theorem Family.close_of_step (F : Family)
     | zero => exact fun p hp => step p fun q hq => absurd hq (by omega)
     | succ n ih => exact fun p hp => step p fun q hq => ih q (by omega)
   exact key (F.size p) p (Nat.le_refl _)
+
+/-! ## Cost labels versus theorem-backed order (Spec §10.2)
+
+`Family.size` is a label chosen by the owner. The declarations below are additive: they give a
+family an order backed by a proof, and they state what a size order alone does not give. -/
+
+/-- A theorem-backed order on a family's indices. `Stronger p q` says that the claim at `p`
+implies the claim at `q`, and `monotone` is the proof. This is the `Family` analogue of
+`CRRG.MonotoneFamily`: inference across indices goes through `monotone`, never through `size`. -/
+structure Family.Ordered (F : Family) where
+  /-- `Stronger p q`: index `p` is at least as strong as index `q`. -/
+  Stronger : F.Idx → F.Idx → Prop
+  /-- `Stronger` is reflexive. -/
+  stronger_refl : ∀ p, Stronger p p
+  /-- `Stronger` is transitive. -/
+  stronger_trans : ∀ {p q r}, Stronger p q → Stronger q r → Stronger p r
+  /-- **The monotonicity theorem.** A stronger index's claim implies a weaker index's claim. -/
+  monotone : ∀ {p q}, Stronger p q → F.claim p → F.claim q
+
+/-- Transfer a proof across indices. It needs the order's proof, not a size comparison. -/
+theorem Family.Ordered.transfer {F : Family} (O : F.Ordered) {p q : F.Idx}
+    (h : O.Stronger p q) (hp : F.claim p) : F.claim q :=
+  O.monotone h hp
+
+/-- The explicit hypothesis that a family's size order is also a logical order: an instance of
+larger size implies every instance of smaller or equal size. The owner must prove it; `Family`
+does not assume it. -/
+def Family.SizeMonotone (F : Family) : Prop :=
+  ∀ p q, F.size q ≤ F.size p → F.claim p → F.claim q
+
+/-- A size-monotone family has a theorem-backed order: larger size is stronger. -/
+def Family.Ordered.ofSizeMonotone (F : Family) (h : F.SizeMonotone) : F.Ordered where
+  Stronger p q := F.size q ≤ F.size p
+  stronger_refl _ := Nat.le_refl _
+  stronger_trans hpq hqr := Nat.le_trans hqr hpq
+  monotone {p q} hpq hp := h p q hpq hp
+
+/-- Under `SizeMonotone`, a proof at an index closes every index of smaller or equal size. -/
+theorem Family.SizeMonotone.transfer {F : Family} (h : F.SizeMonotone) {p q : F.Idx}
+    (hs : F.size q ≤ F.size p) (hp : F.claim p) : F.claim q :=
+  (Family.Ordered.ofSizeMonotone F h).transfer hs hp
+
+/-- **A size order is not an implication order.** Some family has an instance `p` that holds and
+an instance `q` of strictly smaller size that fails. So a credit for moving to a smaller size
+certifies a decrease of the owner's label only; it says nothing about the claims unless a
+`Family.Ordered` or `Family.SizeMonotone` proof is supplied. -/
+theorem Family.size_order_not_implication :
+    ∃ F : Family, ∃ p q : F.Idx, F.size q < F.size p ∧ F.claim p ∧ ¬ F.claim q :=
+  ⟨⟨Bool, fun b => b = true, fun b => if b then 1 else 0⟩, true, false,
+    Nat.zero_lt_one, rfl, Bool.false_ne_true⟩
+
+/-- Hence `SizeMonotone` is a real hypothesis: not every family satisfies it. -/
+theorem Family.not_all_sizeMonotone : ¬ ∀ F : Family, F.SizeMonotone := by
+  intro h
+  obtain ⟨F, p, q, hlt, hp, hq⟩ := Family.size_order_not_implication
+  exact hq (h F p q (Nat.le_of_lt hlt) hp)
 
 end CRRGCore

@@ -1,0 +1,7 @@
+{
+  "origin": "lexer: the escaped char literal '\\'' ends at its own closing quote",
+  "verdict": "reject",
+  "reasons": [
+    "META_COMMAND"
+  ]
+}
